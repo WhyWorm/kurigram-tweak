@@ -26,6 +26,7 @@ jobs:
             -install_name @executable_path/Frameworks/KurigramTweak.dylib \
             -framework Foundation \
             -framework UIKit \
+            -framework QuartzCore \
             Sources/KurigramTweak.m \
             -o build/KurigramTweak.dylib
           codesign --force --sign - build/KurigramTweak.dylib
