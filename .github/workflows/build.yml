@@ -1,0 +1,39 @@
+name: Build KurigramTweak.dylib
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-dylib:
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build KurigramTweak.dylib (arm64 iOS 15+)
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          mkdir -p build
+          xcrun --sdk iphoneos clang \
+            -arch arm64 \
+            -isysroot "$SDK_PATH" \
+            -miphoneos-version-min=15.0 \
+            -fobjc-arc \
+            -dynamiclib \
+            -install_name @executable_path/Frameworks/KurigramTweak.dylib \
+            -framework Foundation \
+            -framework UIKit \
+            Sources/KurigramTweak.m \
+            -o build/KurigramTweak.dylib
+          codesign --force --sign - build/KurigramTweak.dylib
+          file build/KurigramTweak.dylib
+          otool -L build/KurigramTweak.dylib
+
+      - name: Upload KurigramTweak.dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KurigramTweak-dylib
+          path: build/KurigramTweak.dylib
